@@ -1,5 +1,7 @@
-import { resend } from "@/lib/resend";
+import { render } from "@react-email/render";
 import PasswordResetEmail from "../../emails/PasswordResetEmail";
+import { transporter } from "@/lib/mailer";
+import envConfig from "@/lib/envConfig";
 
 export async function sendPasswordResetEmail(
     email: string,
@@ -8,13 +10,21 @@ export async function sendPasswordResetEmail(
     token: string,
 ) {
     try {
-        await resend.emails.send({
-            from: 'meetkind <onboarding@resend.dev>',
+        const html = await render(
+            PasswordResetEmail({id, username, token})
+        );
+      
+        await transporter.sendMail({
+            from: {
+                name: "MeetKind",
+                address: envConfig.gmailUser,
+            },
             to: email,
             subject: 'meetkind Password Reset Code',
-            react: PasswordResetEmail({id, username, token}),
+            html
         });
 
+        console.log("Password reset email sent");
         return { success: true, message: "Password reset email sent successfully."};
     } catch (error) {
         console.log("Error sending password reset email: ", error);

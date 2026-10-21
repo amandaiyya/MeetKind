@@ -1,5 +1,7 @@
+import { render } from '@react-email/render';
 import VerificationEmail from '../../emails/VerificationEmail';
-import { resend } from '@/lib/resend';
+import { transporter } from '@/lib/mailer';
+import envConfig from '@/lib/envConfig';
 
 export async function sendVerificationEmail(
     email: string,
@@ -7,13 +9,21 @@ export async function sendVerificationEmail(
     verifyCode: string
 ) {
   try {
-    await resend.emails.send({
-      from: 'meetkind <onboarding@resend.dev>',
+    const html = await render(
+      VerificationEmail({username, verifyCode})
+    );
+
+    await transporter.sendMail({
+      from: {
+        name: "MeetKind",
+        address: envConfig.gmailUser,
+      },
       to: email,
-      subject: 'meetkind Verification Code',
-      react: VerificationEmail({username, verifyCode}),
+      subject: "MeetKind Verification Code",
+      html,
     });
 
+    console.log("Verification email sent");
     return { success: true, message: "verification email sent successfully."};
   } catch (error) {
     console.error('Error sending verification email:', error);
